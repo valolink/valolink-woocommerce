@@ -53,6 +53,10 @@ final class PolylangModule implements Module, EarlyHooks
             return;
         }
 
+        if ((int) $this->settings->get_module_setting(self::MODULE_ID, 'rules_version', 0) !== PermalinkBases::RULES_VERSION) {
+            $this->settings->set_module_setting(self::MODULE_ID, 'rules_version', PermalinkBases::RULES_VERSION);
+            $this->settings->set_module_setting(self::MODULE_ID, 'flush_rewrite', true);
+        }
         if ($this->settings->get_module_setting(self::MODULE_ID, 'flush_rewrite', false)) {
             // Polylang adds the language prefix to the product rules once products are
             // translatable; that happens on the first request after setup.
@@ -70,6 +74,7 @@ final class PolylangModule implements Module, EarlyHooks
         (new ProductSync())->register();
         (new StockSync())->register();
         (new Storefront())->register();
+        (new PermalinkBases())->register();
         (new CartLanguage())->register();
         (new OrderEmails())->register();
     }

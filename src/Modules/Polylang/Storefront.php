@@ -22,6 +22,7 @@ final class Storefront
         foreach (self::PAGES as $page) {
             add_filter('woocommerce_get_' . $page . '_page_id', [$this, 'page_id']);
         }
+        add_filter('woocommerce_register_post_type_product', [$this, 'archive_at_original_shop']);
         add_action('pre_get_posts', [$this, 'translated_shop_page_is_archive'], 5);
         add_filter('woocommerce_ajax_get_endpoint', [$this, 'ajax_endpoint'], 10, 2);
         add_filter('woocommerce_cart_fragment_name', [$this, 'fragment_name']);
@@ -45,6 +46,21 @@ final class Storefront
             return $id;
         }
         return Pll::post_in((int) $id, $lang) ?: $id;
+    }
+
+    /**
+     * WooCommerce names the product archive after the shop page as page_id() maps it, so the
+     * request that flushes the rewrite rules would decide it: flushed from an English page, the
+     * original shop's address stops being the archive and shows as a plain page. Always the
+     * original's address; translations are turned into the archive below.
+     */
+    public function archive_at_original_shop($args)
+    {
+        $shop = (int) get_option('woocommerce_shop_page_id');
+        if (is_array($args) && !empty($args['has_archive']) && $shop > 0 && get_post($shop) instanceof \WP_Post) {
+            $args['has_archive'] = urldecode(get_page_uri($shop));
+        }
+        return $args;
     }
 
     /**

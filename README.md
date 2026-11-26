@@ -75,7 +75,13 @@ Off by default; no GeneratePress needed. Code: `src/Modules/Polylang/`.
 - **Storefront:** cart, checkout, my account and terms resolve to the current language's page;
   the translated shop page is the product archive; the wc-ajax endpoint and mini-cart fragments
   keep the language; a cart filled in one language shows the other's products; coupons limited
-  to products or categories accept their translations.
+  to products or categories accept their translations. The product archive always sits at the
+  original shop page's address, whichever language last flushed the rewrite rules.
+- **Addresses:** an English language gets WooCommerce's English bases (`/en/product/…`,
+  `/en/product-category/…`, `/en/product-tag/…`, `/en/brand/…`) instead of the site's
+  (`/en/tuote/…`); other languages keep the site's unless the
+  `valolink_woo_polylang_permalink_bases` filter (`[type => base]`, `$lang`) names theirs. Old
+  addresses 301 to the new ones. Directory mode and single-segment bases only.
 - **Orders and emails:** an order stores its language (`_valolink_woo_language`); customer emails
   use it, the shop's own emails the default language, also when sent later from wp-admin. Texts
   typed into WooCommerce → Settings → Emails are Polylang strings (Languages → Translations,
