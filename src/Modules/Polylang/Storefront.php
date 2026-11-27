@@ -26,6 +26,8 @@ final class Storefront
         add_action('pre_get_posts', [$this, 'translated_shop_page_is_archive'], 5);
         add_filter('woocommerce_ajax_get_endpoint', [$this, 'ajax_endpoint'], 10, 2);
         add_filter('woocommerce_cart_fragment_name', [$this, 'fragment_name']);
+        add_filter('woocommerce_product_get_upsell_ids', [$this, 'linked_products']);
+        add_filter('woocommerce_product_get_cross_sell_ids', [$this, 'linked_products']);
 
         foreach (['product_ids', 'excluded_product_ids'] as $prop) {
             add_filter('woocommerce_coupon_get_' . $prop, [$this, 'coupon_products']);
@@ -108,6 +110,26 @@ final class Storefront
     {
         $lang = Pll::current();
         return $lang === '' ? $name : $name . '_' . $lang;
+    }
+
+    /**
+     * Up-sells and cross-sells in the shopper's language. ProductMirror maps them when it copies,
+     * but one translated later stays as the original in its siblings until they are copied again;
+     * one with no translation yet is left out.
+     *
+     * @param int[] $ids
+     */
+    public function linked_products($ids)
+    {
+        $lang = Pll::current();
+        if ($lang === '' || (is_admin() && !wp_doing_ajax())) {
+            return $ids;
+        }
+        $out = [];
+        foreach ((array) $ids as $id) {
+            $out[] = Pll::post_language((int) $id) === $lang ? (int) $id : Pll::post_in((int) $id, $lang);
+        }
+        return array_values(array_unique(array_filter($out)));
     }
 
     /** @param int[] $ids */

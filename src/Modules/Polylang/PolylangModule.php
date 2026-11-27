@@ -77,6 +77,7 @@ final class PolylangModule implements Module, EarlyHooks
         (new PermalinkBases())->register();
         (new CartLanguage())->register();
         (new OrderEmails())->register();
+        (new WooStrings())->register();
     }
 
     public function uninstall(): void

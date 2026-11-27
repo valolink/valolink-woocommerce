@@ -76,7 +76,10 @@ Off by default; no GeneratePress needed. Code: `src/Modules/Polylang/`.
   the translated shop page is the product archive; the wc-ajax endpoint and mini-cart fragments
   keep the language; a cart filled in one language shows the other's products; coupons limited
   to products or categories accept their translations. The product archive always sits at the
-  original shop page's address, whichever language last flushed the rewrite rules.
+  original shop page's address, whichever language last flushed the rewrite rules. Up-sells and
+  cross-sells show in the shopper's language (untranslated ones are left out).
+- **Settings texts:** global attribute labels and shipping method titles are Polylang strings
+  (Languages → Translations, group "WooCommerce").
 - **Addresses:** an English language gets WooCommerce's English bases (`/en/product/…`,
   `/en/product-category/…`, `/en/product-tag/…`, `/en/brand/…`) instead of the site's
   (`/en/tuote/…`); other languages keep the site's unless the
