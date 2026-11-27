@@ -9,6 +9,7 @@ use Valolink\Woo\Modules\ProductCard\ProductCardModule;
 use Valolink\Woo\Modules\ProductCarousel\ProductCarouselModule;
 use Valolink\Woo\Modules\Polylang\PolylangModule;
 use Valolink\Woo\Modules\Addons\AddonsModule;
+use Valolink\Woo\Modules\DeliveryTime\DeliveryTimeModule;
 
 final class Plugin
 {
@@ -98,6 +99,15 @@ final class Plugin
             label: __('Add-ons', 'valolink-woocommerce'),
             description: __('Accessories as products of their own instead of variations: add-on groups on a product\'s page (pick one, on/off, quantity) that go to the cart as lines tied to the product, and variation dropdowns as buttons with pictures. Set up on the product\'s Add-ons tab.', 'valolink-woocommerce'),
             class: AddonsModule::class,
+            default_enabled: false,
+            constructor_args: [$settings],
+        ));
+
+        $registry->register(new ModuleManifest(
+            id: DeliveryTimeModule::MODULE_ID,
+            label: __('Delivery time', 'valolink-woocommerce'),
+            description: __('A delivery time field for the products that ship in another time than the rest of the shop (Shipping tab), shown on the product page, in cart and checkout and on the order.', 'valolink-woocommerce'),
+            class: DeliveryTimeModule::class,
             default_enabled: false,
             constructor_args: [$settings],
         ));

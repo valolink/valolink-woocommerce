@@ -1,0 +1,8 @@
+/* Structure only; the look belongs to the theme. */
+.vlwoo-delivery-time__label {
+    font-weight: 700;
+}
+
+.vlwoo-delivery-notice ul {
+    margin: 0.25em 0 0 1.25em;
+}

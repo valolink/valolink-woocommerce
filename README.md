@@ -107,6 +107,18 @@ out of its cache in every language by itself (its own Polylang support), as long
 proposals; the module tells its guide (filter `valolink_accesslink_product_translations_synced`)
 that the rest of a product follows from the original here.
 
+### Delivery time
+A delivery time field for the products that ship in another time than the rest of the shop.
+Off by default; needs only WooCommerce. Code: `src/Modules/DeliveryTime/`.
+
+The field is on the product's Shipping tab (meta `_vlwoo_delivery_time`, free text such as
+"2–4 viikkoa"; a variation uses its parent's). A product with a value shows "Toimitusaika: …"
+on its page above the add-to-cart form (`.vlwoo-delivery-time`), on its row in cart, mini-cart
+and checkout, in one notice above cart and checkout that lists every such product, and on the
+order line, so it is in the order e-mails and on the order's admin screen as it was promised
+at the time of ordering. A product without a value shows nothing.
+Filters: `valolink_woo_delivery_time` (value, product), `valolink_woo_delivery_time_text`.
+
 ## Usage
 
 1. Create a GeneratePress **Block Element**, design the card with GenerateBlocks.
