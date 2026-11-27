@@ -157,6 +157,80 @@
         refresh();
     }
 
+    /* Pictured choices: the card's picture follows the variation choices (the same system in
+     * the left- or right-handed tub), and choosing one shows its picture in the gallery.
+     * Choosing an unpictured one hands the gallery back to another chosen picture, or to the
+     * variation's own image. */
+    function pictures(form, box) {
+        var options = Array.prototype.slice.call(box.querySelectorAll('.vlwoo-addons__option[data-images]'));
+        if (!options.length) {
+            return;
+        }
+        var selects = Array.prototype.slice.call(form.querySelectorAll('table.variations select'));
+
+        function pick(option) {
+            var rules = option.vlwooImages || (option.vlwooImages = JSON.parse(option.dataset.images));
+            for (var i = 0; i < rules.length; i++) {
+                var when = rules[i].when || {};
+                var ok = Object.keys(when).every(function (name) {
+                    var select = selects.filter(function (s) { return s.name === name; })[0];
+                    return !select || select.value === '' || select.value === when[name];
+                });
+                if (ok) {
+                    return rules[i];
+                }
+            }
+            return rules[0];
+        }
+
+        function refresh() {
+            options.forEach(function (option) {
+                var img = option.querySelector('.vlwoo-addons__image');
+                var rule = pick(option);
+                var src = rule.image.thumb_src || rule.image.src;
+                if (img && img.getAttribute('src') !== src) {
+                    img.src = src;
+                    img.alt = rule.image.alt || '';
+                }
+            });
+        }
+
+        function show(input) {
+            if (!input.checked || !$.fn.wc_variations_image_update) {
+                return;
+            }
+            var option = input.closest('.vlwoo-addons__option');
+            if (!option || !option.dataset.images) {
+                // Back to the last pictured choice still chosen elsewhere, if any.
+                option = options.filter(function (other) {
+                    var chosen = other.querySelector('input');
+                    return chosen && chosen.checked;
+                }).pop();
+            }
+            if (option) {
+                var rule = pick(option);
+                $(form).wc_variations_image_update({ image: rule.image, image_id: rule.image_id });
+            } else if (form.classList.contains('variations_form')) {
+                $(form).trigger('check_variations');
+            } else {
+                $(form).wc_variations_image_update(false);
+                // A picture that is also in the gallery was shown by sliding to it.
+                $(form).closest('.product').find('.flex-control-nav li:first-child img').trigger('click');
+            }
+        }
+
+        $(box).on('change', 'input[type="radio"], input[type="checkbox"]', function () {
+            show(this);
+        });
+        $(form).on('woocommerce_update_variation_values', function () {
+            window.setTimeout(refresh, 0);
+        });
+        selects.forEach(function (select) {
+            select.addEventListener('change', function () { window.setTimeout(refresh, 0); });
+        });
+        refresh();
+    }
+
     $(function () {
         document.querySelectorAll('form.cart').forEach(function (form) {
             if (cfg.buttons && form.classList.contains('variations_form')) {
@@ -167,6 +241,7 @@
             if (!box) {
                 return;
             }
+            pictures(form, box);
             var base = box.dataset.base === '' ? null : parseFloat(box.dataset.base);
             var update = function () { total(form, box, base); };
 

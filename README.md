@@ -188,3 +188,10 @@ product offered on its page.
   `--vlwoo-active`, `--vlwoo-radius` or the `vlwoo-addons__*` / `vlwoo-choices__*` classes.
   Fixed shopper strings are English with Finnish built in (`Text.php`, filter
   `valolink_woo_addons_text`).
+- **Pictures on choices:** an add-on with a product image shows it on its row, and choosing it
+  shows the picture in the product gallery. A group can also carry its own pictures per choice
+  (`images` in the group's JSON: add-on id or `none` → an attachment id, or rules
+  `[{"when": {"attribute-slug": "value"}, "image": id}]`), for a choice that looks different in each
+  host product and variation; such a group is drawn as picture cards that follow the shopper's
+  variation choices. No fields for these on the Add-ons tab yet: set them with
+  `wp valolink-woo addons set`; saving the product keeps them.

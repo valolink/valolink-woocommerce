@@ -34,7 +34,9 @@ final class ProductPage
             return;
         }
 
-        wp_enqueue_script('vlwoo-addons', VALOLINK_WOO_URL . self::ASSETS . 'addons.js', ['jquery'], VALOLINK_WOO_VERSION, true);
+        // WooCommerce's variation script carries the gallery's image swap, which a pictured
+        // choice uses on simple products too.
+        wp_enqueue_script('vlwoo-addons', VALOLINK_WOO_URL . self::ASSETS . 'addons.js', ['jquery', 'wc-add-to-cart-variation'], VALOLINK_WOO_VERSION, true);
         wp_add_inline_script('vlwoo-addons', 'window.vlwooAddons = ' . wp_json_encode([
             'buttons'  => $buttons,
             'pictures' => array_map(static fn (string $slug): string => 'attribute_' . $slug, Groups::picture_attributes($product_id)),
@@ -86,12 +88,13 @@ final class ProductPage
         $options = '';
         // The comparison under a pick-one group: each choice's own long description.
         $details = '';
+        $cards = $group['images'] !== [] && $mode !== 'qty';
 
         if ($mode === 'one') {
             $none = $group['none_label'] !== '' ? $group['none_label'] : Text::get('None');
             $options .= $this->option(
                 '<input type="radio" name="vlwoo_addon[' . esc_attr($group['id']) . ']" value="0" data-price="0" checked>',
-                '',
+                $this->pictures($group['images']['none'] ?? []),
                 esc_html($none),
                 '',
                 $group['none_note'] !== '' ? '<span class="vlwoo-addons__note">' . esc_html($group['none_note']) . '</span>' : ''
@@ -114,7 +117,9 @@ final class ProductPage
 
             $options .= $this->option(
                 $input,
-                $item->get_image_id() ? $item->get_image('woocommerce_gallery_thumbnail', ['class' => 'vlwoo-addons__image', 'alt' => '']) : '',
+                // The group's own picture of this choice in this product, else the add-on's image.
+                $this->pictures($group['images'][(string) $id] ?? ($mode !== 'qty' && $item->get_image_id() ? [['when' => [], 'image' => (int) $item->get_image_id()]] : []))
+                    ?: ($item->get_image_id() ? [$item->get_image('woocommerce_thumbnail', ['class' => 'vlwoo-addons__image', 'alt' => '']), ''] : ''),
                 esc_html($item->get_name()),
                 '<span class="vlwoo-addons__price">' . ($mode === 'qty' ? '' : '+ ') . $this->price_html($item) . '</span>',
                 $item->get_short_description() !== '' ? '<span class="vlwoo-addons__note">' . wp_kses_post(wp_strip_all_tags($item->get_short_description())) . '</span>' : ''
@@ -127,14 +132,60 @@ final class ProductPage
         return '<fieldset class="vlwoo-addons__group vlwoo-addons__group--' . esc_attr($mode) . '">'
             . '<legend class="vlwoo-addons__label">' . esc_html($group['label']) . '</legend>'
             . ($group['description'] !== '' ? '<p class="vlwoo-addons__description">' . nl2br(esc_html($group['description'])) . '</p>' : '')
-            . '<div class="vlwoo-addons__options">' . $options . '</div>'
+            . '<div class="vlwoo-addons__options' . ($cards ? ' vlwoo-addons__options--cards' : '') . '">' . $options . '</div>'
             . ($details !== '' ? '<details class="vlwoo-addons__details"><summary>' . esc_html(Text::get('Read more and compare')) . '</summary><div class="vlwoo-addons__details-body">' . $details . '</div></details>' : '')
             . '</fieldset>';
     }
 
-    private function option(string $input, string $image, string $name, string $price, string $note = ''): string
+    /**
+     * A choice's picture and the data the script needs to follow the shopper's variation
+     * choices and to show the picture in the gallery: [img html, data-images JSON], or ''.
+     *
+     * @param list<array{when: array<string, string>, image: int}> $rules
+     * @return array{0: string, 1: string}|''
+     */
+    private function pictures(array $rules): array|string
     {
-        return '<label class="vlwoo-addons__option">' . $input
+        global $product;
+        $defaults = $product instanceof \WC_Product ? array_map('strval', $product->get_default_attributes()) : [];
+
+        $data = [];
+        $first = null;
+        foreach ($rules as $rule) {
+            $props = wc_get_product_attachment_props($rule['image']);
+            if (empty($props['src'])) {
+                continue;
+            }
+            $when = [];
+            foreach ($rule['when'] as $slug => $value) {
+                $when['attribute_' . $slug] = $value;
+            }
+            $data[] = ['when' => $when, 'image_id' => $rule['image'], 'image' => $props];
+            // Before any script runs: the picture for the product's default choices.
+            if ($first === null && array_diff_assoc($rule['when'], $defaults) === []) {
+                $first = $props;
+            }
+        }
+        if ($data === []) {
+            return '';
+        }
+        $first ??= $data[0]['image'];
+
+        return [
+            '<img class="vlwoo-addons__image" src="' . esc_url($first['thumb_src'] ?: $first['src']) . '" alt="' . esc_attr((string) $first['alt']) . '" loading="lazy" width="' . esc_attr((string) $first['thumb_src_w']) . '" height="' . esc_attr((string) $first['thumb_src_h']) . '">',
+            (string) wp_json_encode($data),
+        ];
+    }
+
+    /** @param array{0: string, 1: string}|string $image */
+    private function option(string $input, array|string $image, string $name, string $price, string $note = ''): string
+    {
+        $data = '';
+        if (is_array($image)) {
+            $data = $image[1] !== '' ? ' data-images="' . esc_attr($image[1]) . '"' : '';
+            $image = $image[0];
+        }
+        return '<label class="vlwoo-addons__option"' . $data . '>' . $input
             . ($image !== '' ? '<span class="vlwoo-addons__thumb">' . $image . '</span>' : '')
             . '<span class="vlwoo-addons__text"><span class="vlwoo-addons__name">' . $name . '</span>' . $note . '</span>'
             . $price . '</label>';

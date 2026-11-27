@@ -259,3 +259,52 @@
 .vlwoo-addons__detail > :last-child {
     margin-bottom: 0;
 }
+
+/* A group with its own pictures per choice: picture cards side by side. */
+.vlwoo-addons__options--cards {
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.vlwoo-addons__options--cards .vlwoo-addons__option {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    align-items: start;
+    gap: 0.4rem 0.5rem;
+    padding: 0.4rem 0.4rem 0.6rem;
+}
+
+.vlwoo-addons__options--cards .vlwoo-addons__thumb {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.vlwoo-addons__options--cards .vlwoo-addons__option input {
+    grid-row: 2;
+    margin: 0.2em 0 0 0.3rem;
+}
+
+.vlwoo-addons__options--cards .vlwoo-addons__text {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+.vlwoo-addons__options--cards .vlwoo-addons__price {
+    grid-column: 1 / -1;
+    padding-left: 0.3rem;
+    white-space: normal;
+}
+
+/* A choice with no picture among picture cards keeps the cards' shape. */
+.vlwoo-addons__options--cards .vlwoo-addons__option:not(:has(.vlwoo-addons__thumb))::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 1;
+    aspect-ratio: 1;
+    border-radius: calc(var(--vlwoo-radius) - 2px);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+}

@@ -83,7 +83,7 @@ final class Admin
         }
         echo '</div>';
         echo '<script type="text/html" id="tmpl-vlwoo-group">';
-        $this->group_fields('__i__', ['id' => '', 'label' => '', 'mode' => 'one', 'none_label' => '', 'none_note' => '', 'none_details' => '', 'description' => '', 'products' => []]);
+        $this->group_fields('__i__', ['id' => '', 'label' => '', 'mode' => 'one', 'none_label' => '', 'none_note' => '', 'none_details' => '', 'description' => '', 'products' => [], 'images' => []]);
         echo '</script>';
         echo '<p class="toolbar" style="padding:0 12px"><button type="button" class="button vlwoo-group-add">' . esc_html__('Add group', 'valolink-woocommerce') . '</button></p>';
         echo '<input type="hidden" name="vlwoo_addons_posted" value="1">';
@@ -126,6 +126,8 @@ final class Admin
         echo '<div class="vlwoo-group"><div class="vlwoo-group__head"><strong>' . esc_html($group['label'] !== '' ? $group['label'] : __('New group', 'valolink-woocommerce')) . '</strong>'
             . '<a href="#" class="delete vlwoo-group-remove">' . esc_html__('Remove', 'valolink-woocommerce') . '</a></div>';
         echo '<input type="hidden" name="' . esc_attr($name) . '[id]" value="' . esc_attr($group['id']) . '">';
+        // Per-choice pictures have no fields here yet (set with wp valolink-woo addons set); carried through a save as they are.
+        echo '<input type="hidden" name="' . esc_attr($name) . '[images]" value="' . esc_attr((string) wp_json_encode($group['images'] ?? [])) . '">';
 
         echo '<p class="form-field"><label>' . esc_html__('Label', 'valolink-woocommerce') . '</label>'
             . '<input type="text" class="short vlwoo-group-label" name="' . esc_attr($name) . '[label]" value="' . esc_attr($group['label']) . '"></p>';

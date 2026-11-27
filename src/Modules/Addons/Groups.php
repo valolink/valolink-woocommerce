@@ -83,9 +83,53 @@ final class Groups
                 'none_details' => wp_kses_post((string) ($group['none_details'] ?? '')),
                 'description' => sanitize_textarea_field((string) ($group['description'] ?? '')),
                 'products'    => $products,
+                'images'      => self::sanitize_images($group['images'] ?? []),
             ];
         }
         return $groups;
+    }
+
+    /**
+     * A group's own pictures per choice, for when the choice looks different in each host
+     * product (a massage system's jets in this tub). Keyed by add-on product id, or "none";
+     * each a list of rules [when => [attribute slug => value], image => attachment id], the
+     * first whose `when` matches the shopper's variation choices wins and one without `when`
+     * always matches. A group with pictures is drawn as picture cards.
+     *
+     * @return array<string, list<array{when: array<string, string>, image: int}>>
+     */
+    private static function sanitize_images(mixed $raw): array
+    {
+        if (is_string($raw)) {
+            $raw = json_decode($raw, true);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $images = [];
+        foreach ($raw as $choice => $rules) {
+            $choice = (string) $choice === 'none' ? 'none' : (string) absint($choice);
+            if ($choice === '0') {
+                continue;
+            }
+            // Shorthand: one attachment id for every case.
+            if (!is_array($rules)) {
+                $rules = [['image' => $rules]];
+            }
+            foreach ($rules as $rule) {
+                $image = is_array($rule) ? absint($rule['image'] ?? 0) : 0;
+                if ($image === 0) {
+                    continue;
+                }
+                $when = [];
+                foreach ((array) ($rule['when'] ?? []) as $slug => $value) {
+                    $when[sanitize_title((string) $slug)] = sanitize_text_field((string) $value);
+                }
+                $images[$choice][] = ['when' => $when, 'image' => $image];
+            }
+        }
+        return $images;
     }
 
     public static function save(\WC_Product $product, mixed $raw): void
