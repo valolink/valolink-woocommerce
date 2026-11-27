@@ -17,6 +17,9 @@ final class Text
         'Total'      => 'Yhteensä',
         'Add-on for' => 'Lisävaruste tuotteeseen',
         'Quantity'   => 'Määrä',
+        'Add'        => 'Lisää',
+        'Add one'    => 'Lisää yksi',
+        'Remove one' => 'Vähennä yksi',
         'This product is sold only as an add-on to another product.' => 'Tämän tuotteen voi ostaa vain toisen tuotteen lisävarusteena.',
     ];
 

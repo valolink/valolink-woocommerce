@@ -50,7 +50,7 @@ final class AddonsModule implements Module
 
     public function uninstall(): void
     {
-        foreach ([Groups::META, Groups::ADDON_ONLY, Groups::BUTTONS, Groups::PICTURES] as $key) {
+        foreach ([Groups::META, Groups::ADDON_ONLY, Groups::BUTTONS, Groups::PICTURES, Groups::LABEL] as $key) {
             delete_post_meta_by_key($key);
         }
         $this->settings->forget_module(self::MODULE_ID);

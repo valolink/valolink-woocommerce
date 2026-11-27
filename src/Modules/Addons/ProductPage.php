@@ -12,10 +12,39 @@ final class ProductPage
 {
     private const ASSETS = 'src/Modules/Addons/assets/';
 
+    private bool $wrapped = false;
+
     public function register(): void
     {
         add_action('wp_enqueue_scripts', [$this, 'assets']);
         add_action('woocommerce_before_add_to_cart_button', [$this, 'render'], 5);
+        add_action('woocommerce_before_single_product_summary', [$this, 'open_top'], 1);
+        add_action('woocommerce_after_single_product_summary', [$this, 'close_top'], 1);
+    }
+
+    /**
+     * Gallery and summary in one box of their own on products with add-ons, apart from the
+     * tabs below. With add-ons the summary runs several screens tall; a theme can then keep the
+     * gallery in view beside it (position: sticky needs a parent that ends where the summary
+     * does). No look of its own. Filter: valolink_woo_addons_wrap_top.
+     */
+    public function open_top(): void
+    {
+        global $product;
+        $this->wrapped = $product instanceof \WC_Product
+            && Groups::for_product($product->get_id()) !== []
+            && (bool) apply_filters('valolink_woo_addons_wrap_top', true, $product);
+        if ($this->wrapped) {
+            echo '<div class="vlwoo-product-top">';
+        }
+    }
+
+    public function close_top(): void
+    {
+        if ($this->wrapped) {
+            echo '</div>';
+            $this->wrapped = false;
+        }
     }
 
     public function assets(): void
@@ -112,7 +141,13 @@ final class ProductPage
             $input = match ($mode) {
                 'one'    => '<input type="radio" name="' . $name . '" value="' . $id . '" data-price="' . esc_attr((string) $price) . '">',
                 'toggle' => '<input type="checkbox" name="' . $name . '[]" value="' . $id . '" data-price="' . esc_attr((string) $price) . '">',
-                default  => '<input type="number" class="vlwoo-addons__qty" name="vlwoo_addon_qty[' . esc_attr($group['id']) . '][' . $id . ']" value="0" min="0" max="99" step="1" inputmode="numeric" data-price="' . esc_attr((string) $price) . '" aria-label="' . esc_attr(Text::get('Quantity') . ': ' . $item->get_name()) . '">',
+                // An "Add" button that becomes − n + once pressed (addons.js); the bare field without scripts.
+                default  => '<span class="vlwoo-addons__stepper">'
+                    . '<button type="button" class="vlwoo-addons__add" hidden>' . esc_html(Text::get('Add')) . '</button>'
+                    . '<button type="button" class="vlwoo-addons__minus" hidden aria-label="' . esc_attr(Text::get('Remove one') . ': ' . $item->get_name()) . '">−</button>'
+                    . '<input type="number" class="vlwoo-addons__qty" name="vlwoo_addon_qty[' . esc_attr($group['id']) . '][' . $id . ']" value="0" min="0" max="99" step="1" inputmode="numeric" data-price="' . esc_attr((string) $price) . '" aria-label="' . esc_attr(Text::get('Quantity') . ': ' . $item->get_name()) . '">'
+                    . '<button type="button" class="vlwoo-addons__plus" hidden aria-label="' . esc_attr(Text::get('Add one') . ': ' . $item->get_name()) . '">+</button>'
+                    . '</span>',
             };
 
             $options .= $this->option(
@@ -120,12 +155,12 @@ final class ProductPage
                 // The group's own picture of this choice in this product, else the add-on's image.
                 $this->pictures($group['images'][(string) $id] ?? ($mode !== 'qty' && $item->get_image_id() ? [['when' => [], 'image' => (int) $item->get_image_id()]] : []))
                     ?: ($item->get_image_id() ? [$item->get_image('woocommerce_thumbnail', ['class' => 'vlwoo-addons__image', 'alt' => '']), ''] : ''),
-                esc_html($item->get_name()),
+                esc_html(Groups::choice_name($item)),
                 '<span class="vlwoo-addons__price">' . ($mode === 'qty' ? '' : '+ ') . $this->price_html($item) . '</span>',
                 $item->get_short_description() !== '' ? '<span class="vlwoo-addons__note">' . wp_kses_post(wp_strip_all_tags($item->get_short_description())) . '</span>' : ''
             );
             if ($mode === 'one' && trim($item->get_description()) !== '') {
-                $details .= '<div class="vlwoo-addons__detail"><h4>' . esc_html($item->get_name()) . '</h4>' . wpautop(wp_kses_post($item->get_description())) . '</div>';
+                $details .= '<div class="vlwoo-addons__detail"><h4>' . esc_html(Groups::choice_name($item)) . '</h4>' . wpautop(wp_kses_post($item->get_description())) . '</div>';
             }
         }
 

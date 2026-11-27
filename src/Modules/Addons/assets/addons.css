@@ -308,3 +308,71 @@
     border-radius: calc(var(--vlwoo-radius) - 2px);
     background: color-mix(in srgb, currentColor 6%, transparent);
 }
+
+/* Quantity add-ons: "Add", then − n +. */
+.vlwoo-addons__stepper {
+    order: 3;
+    flex: none;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 0;
+}
+
+.vlwoo-addons__stepper [hidden] {
+    display: none;
+}
+
+.vlwoo-addons__stepper button {
+    margin: 0;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--vlwoo-border);
+    border-radius: var(--vlwoo-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__minus,
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__plus {
+    width: 2.5em;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__minus {
+    border-radius: var(--vlwoo-radius) 0 0 var(--vlwoo-radius);
+}
+
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__plus {
+    border-radius: 0 var(--vlwoo-radius) var(--vlwoo-radius) 0;
+}
+
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__qty {
+    width: 3em;
+    margin: 0 -1px;
+    border: 1px solid var(--vlwoo-border);
+    border-radius: 0;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__qty::-webkit-inner-spin-button,
+.vlwoo-addons__stepper.is-enhanced .vlwoo-addons__qty::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.vlwoo-addons__option.is-chosen {
+    border-color: var(--vlwoo-active);
+    box-shadow: inset 0 0 0 1px var(--vlwoo-active);
+}
+
+/* Gallery and summary in a box of their own (ProductPage::open_top); it holds their floats. */
+.vlwoo-product-top::after {
+    content: "";
+    display: table;
+    clear: both;
+}

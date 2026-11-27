@@ -26,6 +26,8 @@ final class Groups
     public const BUTTONS = '_vlwoo_option_buttons';
     /** Attribute slugs whose buttons carry the matching variation's picture. */
     public const PICTURES = '_vlwoo_option_pictures';
+    /** On an add-on product: its shorter name as a choice on a host product's page. */
+    public const LABEL = '_vlwoo_addon_label';
 
     public const MODES = ['one', 'toggle', 'qty'];
 
@@ -165,6 +167,13 @@ final class Groups
             }
         }
         return $items;
+    }
+
+    /** What an add-on is called as a choice: its own short label, else the product name. */
+    public static function choice_name(\WC_Product $item): string
+    {
+        $label = trim((string) $item->get_meta(self::LABEL));
+        return $label !== '' ? $label : $item->get_name();
     }
 
     public static function is_addon_only(int $product_id): bool

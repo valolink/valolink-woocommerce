@@ -193,5 +193,11 @@ product offered on its page.
   (`images` in the group's JSON: add-on id or `none` → an attachment id, or rules
   `[{"when": {"attribute-slug": "value"}, "image": id}]`), for a choice that looks different in each
   host product and variation; such a group is drawn as picture cards that follow the shopper's
-  variation choices. No fields for these on the Add-ons tab yet: set them with
-  `wp valolink-woo addons set`; saving the product keeps them.
+  variation choices. Picked on the Add-ons tab under each group: the same picture in every
+  variation, or one per value of one variation attribute.
+- **Name as an add-on** (General tab of the add-on product): a shorter name where it is a choice
+  under a group's heading ("Comfort"); cart and orders keep the product name.
+- **Quantity add-ons** show an "Add" button that becomes − n + once pressed.
+- **Gallery in view:** on products with add-ons the gallery and summary sit in a box of their own
+  (`.vlwoo-product-top`, filter `valolink_woo_addons_wrap_top`), so a theme can make the gallery
+  sticky beside the long summary without it riding over the tabs. The module adds no layout.

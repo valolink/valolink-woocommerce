@@ -231,6 +231,47 @@
         refresh();
     }
 
+    /* Quantity add-ons: an "Add" button until there is one, then − n +. */
+    function steppers(box) {
+        box.querySelectorAll('.vlwoo-addons__stepper').forEach(function (stepper) {
+            var input = stepper.querySelector('.vlwoo-addons__qty');
+            var add = stepper.querySelector('.vlwoo-addons__add');
+            var minus = stepper.querySelector('.vlwoo-addons__minus');
+            var plus = stepper.querySelector('.vlwoo-addons__plus');
+            var max = parseInt(input.max, 10) || 99;
+
+            function count() {
+                return Math.max(0, parseInt(input.value, 10) || 0);
+            }
+            function draw() {
+                var none = count() === 0;
+                add.hidden = !none;
+                minus.hidden = plus.hidden = input.hidden = none;
+                stepper.closest('.vlwoo-addons__option').classList.toggle('is-chosen', !none);
+            }
+            function set(value, focus) {
+                input.value = String(Math.min(max, Math.max(0, value)));
+                draw();
+                $(input).trigger('change');
+                if (focus) {
+                    (count() === 0 ? add : focus).focus();
+                }
+            }
+
+            // The row is a label, so a click anywhere on it lands here: one, if there is none yet.
+            add.addEventListener('click', function () {
+                if (count() === 0) {
+                    set(1, plus);
+                }
+            });
+            minus.addEventListener('click', function () { set(count() - 1, minus); });
+            plus.addEventListener('click', function () { set(count() + 1, plus); });
+            input.addEventListener('change', draw);
+            stepper.classList.add('is-enhanced');
+            draw();
+        });
+    }
+
     $(function () {
         document.querySelectorAll('form.cart').forEach(function (form) {
             if (cfg.buttons && form.classList.contains('variations_form')) {
@@ -242,6 +283,7 @@
                 return;
             }
             pictures(form, box);
+            steppers(box);
             var base = box.dataset.base === '' ? null : parseFloat(box.dataset.base);
             var update = function () { total(form, box, base); };
 
