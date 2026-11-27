@@ -84,6 +84,8 @@ final class ProductPage
 
         $mode = $group['mode'];
         $options = '';
+        // The comparison under a pick-one group: each choice's own long description.
+        $details = '';
 
         if ($mode === 'one') {
             $none = $group['none_label'] !== '' ? $group['none_label'] : Text::get('None');
@@ -91,8 +93,12 @@ final class ProductPage
                 '<input type="radio" name="vlwoo_addon[' . esc_attr($group['id']) . ']" value="0" data-price="0" checked>',
                 '',
                 esc_html($none),
-                ''
+                '',
+                $group['none_note'] !== '' ? '<span class="vlwoo-addons__note">' . esc_html($group['none_note']) . '</span>' : ''
             );
+            if (trim($group['none_details']) !== '') {
+                $details .= '<div class="vlwoo-addons__detail"><h4>' . esc_html($none) . '</h4>' . wpautop(wp_kses_post($group['none_details'])) . '</div>';
+            }
         }
 
         foreach ($items as $item) {
@@ -113,12 +119,16 @@ final class ProductPage
                 '<span class="vlwoo-addons__price">' . ($mode === 'qty' ? '' : '+ ') . $this->price_html($item) . '</span>',
                 $item->get_short_description() !== '' ? '<span class="vlwoo-addons__note">' . wp_kses_post(wp_strip_all_tags($item->get_short_description())) . '</span>' : ''
             );
+            if ($mode === 'one' && trim($item->get_description()) !== '') {
+                $details .= '<div class="vlwoo-addons__detail"><h4>' . esc_html($item->get_name()) . '</h4>' . wpautop(wp_kses_post($item->get_description())) . '</div>';
+            }
         }
 
         return '<fieldset class="vlwoo-addons__group vlwoo-addons__group--' . esc_attr($mode) . '">'
             . '<legend class="vlwoo-addons__label">' . esc_html($group['label']) . '</legend>'
             . ($group['description'] !== '' ? '<p class="vlwoo-addons__description">' . nl2br(esc_html($group['description'])) . '</p>' : '')
             . '<div class="vlwoo-addons__options">' . $options . '</div>'
+            . ($details !== '' ? '<details class="vlwoo-addons__details"><summary>' . esc_html(Text::get('Read more and compare')) . '</summary><div class="vlwoo-addons__details-body">' . $details . '</div></details>' : '')
             . '</fieldset>';
     }
 

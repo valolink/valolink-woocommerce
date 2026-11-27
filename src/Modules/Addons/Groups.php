@@ -9,7 +9,8 @@ namespace Valolink\Woo\Modules\Addons;
  *
  * A group is a labelled set of other products offered on this product's page:
  *   one    — pick at most one (radio); the first choice is "none", labelled by none_label
- *            ("Classic", "No tap"), because leaving it out is usually a real option with a name
+ *            ("Classic", "No tap"), because leaving it out is usually a real option with a name;
+ *            none_note is its one-line note, none_details its part of the comparison
  *   toggle — each product is its own on/off choice
  *   qty    — each product gets a quantity field and goes to the cart as an ordinary line
  *
@@ -78,6 +79,8 @@ final class Groups
                 'label'       => $label,
                 'mode'        => in_array($mode, self::MODES, true) ? $mode : 'one',
                 'none_label'  => sanitize_text_field((string) ($group['none_label'] ?? '')),
+                'none_note'   => sanitize_text_field((string) ($group['none_note'] ?? '')),
+                'none_details' => wp_kses_post((string) ($group['none_details'] ?? '')),
                 'description' => sanitize_textarea_field((string) ($group['description'] ?? '')),
                 'products'    => $products,
             ];

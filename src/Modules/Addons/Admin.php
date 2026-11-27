@@ -83,7 +83,7 @@ final class Admin
         }
         echo '</div>';
         echo '<script type="text/html" id="tmpl-vlwoo-group">';
-        $this->group_fields('__i__', ['id' => '', 'label' => '', 'mode' => 'one', 'none_label' => '', 'description' => '', 'products' => []]);
+        $this->group_fields('__i__', ['id' => '', 'label' => '', 'mode' => 'one', 'none_label' => '', 'none_note' => '', 'none_details' => '', 'description' => '', 'products' => []]);
         echo '</script>';
         echo '<p class="toolbar" style="padding:0 12px"><button type="button" class="button vlwoo-group-add">' . esc_html__('Add group', 'valolink-woocommerce') . '</button></p>';
         echo '<input type="hidden" name="vlwoo_addons_posted" value="1">';
@@ -139,6 +139,12 @@ final class Admin
         echo '<p class="form-field vlwoo-group-none"><label>' . esc_html__('Name of "none"', 'valolink-woocommerce') . '</label>'
             . '<input type="text" class="short" name="' . esc_attr($name) . '[none_label]" value="' . esc_attr($group['none_label']) . '" placeholder="' . esc_attr__('e.g. Classic, No tap', 'valolink-woocommerce') . '">'
             . wc_help_tip(__('The first choice, selected by default, that adds nothing to the cart.', 'valolink-woocommerce')) . '</p>';
+
+        echo '<p class="form-field vlwoo-group-none"><label>' . esc_html__('Note on "none"', 'valolink-woocommerce') . '</label>'
+            . '<input type="text" class="short" name="' . esc_attr($name) . '[none_note]" value="' . esc_attr($group['none_note']) . '"></p>';
+        echo '<p class="form-field vlwoo-group-none"><label>' . esc_html__('"None" in the comparison', 'valolink-woocommerce') . '</label>'
+            . '<textarea class="short" style="height:7em" name="' . esc_attr($name) . '[none_details]">' . esc_textarea($group['none_details']) . '</textarea>'
+            . wc_help_tip(__('Shown under the group in "Read more and compare", beside each add-on product\'s own description. HTML allowed.', 'valolink-woocommerce')) . '</p>';
 
         echo '<p class="form-field"><label>' . esc_html__('Products', 'valolink-woocommerce') . '</label>'
             . '<select class="wc-product-search" multiple="multiple" style="width:50%" name="' . esc_attr($name) . '[products][]" data-sortable="true" data-placeholder="' . esc_attr__('Search for a product…', 'valolink-woocommerce') . '" data-action="woocommerce_json_search_products">';

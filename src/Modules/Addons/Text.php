@@ -13,6 +13,7 @@ final class Text
 {
     private const FI = [
         'None'       => 'Ei valintaa',
+        'Read more and compare' => 'Lue lisää ja vertaa vaihtoehtoja',
         'Total'      => 'Yhteensä',
         'Add-on for' => 'Lisävaruste tuotteeseen',
         'Quantity'   => 'Määrä',

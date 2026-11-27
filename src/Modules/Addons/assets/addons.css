@@ -233,3 +233,29 @@
 .woocommerce-cart-form .vlwoo-addon-item .product-name {
     padding-left: 1.5em;
 }
+
+/* "Read more and compare" under a pick-one group. */
+.vlwoo-addons__details {
+    margin-top: 0.6rem;
+    font-size: 0.9375em;
+}
+
+.vlwoo-addons__details summary {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.vlwoo-addons__details-body {
+    display: grid;
+    gap: 1rem;
+    margin-top: 0.75rem;
+}
+
+.vlwoo-addons__detail h4 {
+    margin: 0 0 0.3rem;
+    font-size: 1em;
+}
+
+.vlwoo-addons__detail > :last-child {
+    margin-bottom: 0;
+}

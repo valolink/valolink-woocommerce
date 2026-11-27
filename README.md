@@ -169,7 +169,9 @@ product offered on its page.
 
 - **Groups** (product edit screen → Add-ons tab): a label, a help text, the add-on products and
   how they are chosen: *pick one* (the first choice is "none", with its own name such as
-  "Classic" or "No tap"), *on/off each*, or *quantity each*.
+  "Classic" or "No tap", an optional one-line note and a text for the comparison), *on/off each*,
+  or *quantity each*. Under a pick-one group, "Read more and compare" opens each add-on product's
+  long description; the short description is the one-line note on its row.
 - **Price** is the add-on product's own price, sale price included. A price that differs by host
   product is another add-on product.
 - **Cart:** a chosen add-on is its own line tied to the host line: same quantity, removed and
