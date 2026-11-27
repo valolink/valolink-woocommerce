@@ -1,0 +1,235 @@
+/* Add-ons: plain structure in the theme's own colours. A site styles the look through the
+ * custom properties on .vlwoo-addons / .vlwoo-choices or its own rules on these classes. */
+.vlwoo-addons,
+.vlwoo-choices {
+    --vlwoo-border: color-mix(in srgb, currentColor 22%, transparent);
+    --vlwoo-active: currentColor;
+    --vlwoo-radius: 6px;
+    --vlwoo-gap: 0.5rem;
+}
+
+.vlwoo-addons {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0 0 1.25rem;
+}
+
+.vlwoo-addons__group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.vlwoo-addons__label {
+    padding: 0;
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+}
+
+.vlwoo-addons__description {
+    margin: 0 0 0.6rem;
+    font-size: 0.875em;
+    opacity: 0.8;
+}
+
+.vlwoo-addons__options {
+    display: grid;
+    gap: var(--vlwoo-gap);
+}
+
+.vlwoo-addons__option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--vlwoo-border);
+    border-radius: var(--vlwoo-radius);
+    cursor: pointer;
+}
+
+.vlwoo-addons__option:has(input:checked) {
+    border-color: var(--vlwoo-active);
+    box-shadow: inset 0 0 0 1px var(--vlwoo-active);
+}
+
+.vlwoo-addons__option:has(input:focus-visible) {
+    outline: 2px solid var(--vlwoo-active);
+    outline-offset: 2px;
+}
+
+.vlwoo-addons__option input[type="radio"],
+.vlwoo-addons__option input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+}
+
+.vlwoo-addons__option .vlwoo-addons__qty {
+    flex: none;
+    width: 4.5em;
+    order: 3;
+}
+
+.vlwoo-addons__thumb {
+    flex: none;
+    width: 48px;
+    height: 48px;
+}
+
+.vlwoo-addons__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: calc(var(--vlwoo-radius) - 2px);
+}
+
+.vlwoo-addons__text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+}
+
+.vlwoo-addons__note {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+.vlwoo-addons__price {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.vlwoo-addons__price del {
+    opacity: 0.6;
+    margin-right: 0.25em;
+}
+
+.vlwoo-addons__price ins {
+    text-decoration: none;
+}
+
+.vlwoo-addons__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--vlwoo-border);
+    font-weight: 600;
+}
+
+.vlwoo-addons__total[hidden] {
+    display: none;
+}
+
+.vlwoo-addons__total-price {
+    font-size: 1.25em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Variation dropdowns as buttons. The select stays in the form, out of sight. */
+.vlwoo-has-choices .vlwoo-choices__select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.vlwoo-has-choices table.variations,
+.vlwoo-has-choices table.variations tbody,
+.vlwoo-has-choices table.variations tr,
+.vlwoo-has-choices table.variations th,
+.vlwoo-has-choices table.variations td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+}
+
+.vlwoo-has-choices table.variations tr {
+    margin-bottom: 1.25rem;
+}
+
+.vlwoo-has-choices table.variations th.label {
+    margin-bottom: 0.4rem;
+}
+
+.vlwoo-has-choices table.variations td.value {
+    position: relative;
+}
+
+.vlwoo-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: var(--vlwoo-gap);
+}
+
+.vlwoo-choices--pictures {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.vlwoo-choices__choice {
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--vlwoo-border);
+    border-radius: var(--vlwoo-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.vlwoo-choices__choice:hover,
+.vlwoo-choices__choice:focus {
+    background: none;
+    color: inherit;
+}
+
+.vlwoo-choices__choice[aria-pressed="true"] {
+    border-color: var(--vlwoo-active);
+    box-shadow: inset 0 0 0 1px var(--vlwoo-active);
+}
+
+.vlwoo-choices__choice.is-unavailable {
+    opacity: 0.45;
+}
+
+.vlwoo-choices--pictures .vlwoo-choices__choice {
+    padding: 0.4rem 0.4rem 0.6rem;
+}
+
+.vlwoo-choices__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: calc(var(--vlwoo-radius) - 2px);
+}
+
+.vlwoo-choices__image[hidden] {
+    display: none;
+}
+
+.vlwoo-has-choices .reset_variations {
+    display: none !important;
+}
+
+/* Cart: an add-on line reads as part of the line above it. */
+.woocommerce-cart-form .vlwoo-addon-item td {
+    border-top-style: dashed;
+}
+
+.woocommerce-cart-form .vlwoo-addon-item .product-name {
+    padding-left: 1.5em;
+}

@@ -8,6 +8,7 @@ use Valolink\Woo\Admin\SettingsPage;
 use Valolink\Woo\Modules\ProductCard\ProductCardModule;
 use Valolink\Woo\Modules\ProductCarousel\ProductCarouselModule;
 use Valolink\Woo\Modules\Polylang\PolylangModule;
+use Valolink\Woo\Modules\Addons\AddonsModule;
 
 final class Plugin
 {
@@ -88,6 +89,15 @@ final class Plugin
             label: __('Polylang', 'valolink-woocommerce'),
             description: __('WooCommerce for the free Polylang: translatable products, categories and attributes whose prices, stock, SKUs, images and variations stay in sync across languages; cart, checkout and emails in the shopper\'s language. Needs Polylang; run its setup under Valolink WooCommerce → Polylang.', 'valolink-woocommerce'),
             class: PolylangModule::class,
+            default_enabled: false,
+            constructor_args: [$settings],
+        ));
+
+        $registry->register(new ModuleManifest(
+            id: AddonsModule::MODULE_ID,
+            label: __('Add-ons', 'valolink-woocommerce'),
+            description: __('Accessories as products of their own instead of variations: add-on groups on a product\'s page (pick one, on/off, quantity) that go to the cart as lines tied to the product, and variation dropdowns as buttons with pictures. Set up on the product\'s Add-ons tab.', 'valolink-woocommerce'),
+            class: AddonsModule::class,
             default_enabled: false,
             constructor_args: [$settings],
         ));

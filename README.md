@@ -157,3 +157,32 @@ This plugin self-updates from this repo's GitHub **Releases**.
 
 A **Check for updates** row action on the Plugins screen forces an immediate re-check (clears the
 cached GitHub release and WordPress's update transient) instead of waiting for the periodic cron.
+
+### Add-ons
+Accessories as products of their own instead of variations. Off by default; needs only
+WooCommerce. Code: `src/Modules/Addons/`.
+
+A product whose options each add to the price (tap, massage system, heater) multiplies into
+dozens of variations that drift out of step. With this module the product keeps only the
+variations that are different articles (size, handedness), and each option is an ordinary simple
+product offered on its page.
+
+- **Groups** (product edit screen → Add-ons tab): a label, a help text, the add-on products and
+  how they are chosen: *pick one* (the first choice is "none", with its own name such as
+  "Classic" or "No tap"), *on/off each*, or *quantity each*.
+- **Price** is the add-on product's own price, sale price included. A price that differs by host
+  product is another add-on product.
+- **Cart:** a chosen add-on is its own line tied to the host line: same quantity, removed and
+  restored with it, quantity not editable. Quantity add-ons (pillows) are ordinary lines. Orders
+  get one row per add-on with its SKU, and the row says which product it belongs to.
+- **Add-on only** (checkbox beside Virtual/Downloadable on a simple product): can't be added to
+  the cart alone, and is hidden from the catalogue when saved.
+- **Options as buttons:** the variation dropdowns drawn as buttons; for the attributes ticked
+  under "Buttons with pictures" each button shows the image of the variation it leads to (which
+  side goes against the wall). WooCommerce's own variation script keeps doing the matching.
+- **Running total** under the groups: variation price + chosen add-ons, times the quantity.
+- CLI: `wp valolink-woo addons get|set|copy` (JSON in and out) for setting up many products.
+- Look: plain structure in the theme's colours; restyle through `--vlwoo-border`,
+  `--vlwoo-active`, `--vlwoo-radius` or the `vlwoo-addons__*` / `vlwoo-choices__*` classes.
+  Fixed shopper strings are English with Finnish built in (`Text.php`, filter
+  `valolink_woo_addons_text`).

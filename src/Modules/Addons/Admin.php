@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Valolink\Woo\Modules\Addons;
+
+/**
+ * Product edit screen: the "Add-ons" tab (groups, option buttons) on the host product and the
+ * "Add-on only" checkbox on the add-on product.
+ */
+final class Admin
+{
+    public function register(): void
+    {
+        add_filter('product_type_options', [$this, 'type_option']);
+        add_filter('woocommerce_product_data_tabs', [$this, 'tab']);
+        add_action('woocommerce_product_data_panels', [$this, 'panel']);
+        add_action('woocommerce_admin_process_product_object', [$this, 'save']);
+        add_action('admin_enqueue_scripts', [$this, 'assets']);
+    }
+
+    public function type_option(mixed $options): mixed
+    {
+        if (!is_array($options)) {
+            return $options;
+        }
+        $options['vlwoo_addon_only'] = [
+            'id'            => '_vlwoo_addon_only',
+            'wrapper_class' => 'show_if_simple',
+            'label'         => __('Add-on only', 'valolink-woocommerce'),
+            'description'   => __('Can be bought only as an add-on chosen on another product\'s page. Hidden from the catalogue.', 'valolink-woocommerce'),
+            'default'       => Groups::is_addon_only((int) get_the_ID()) ? 'yes' : 'no',
+        ];
+        return $options;
+    }
+
+    public function tab(mixed $tabs): mixed
+    {
+        if (is_array($tabs)) {
+            $tabs['vlwoo_addons'] = [
+                'label'    => __('Add-ons', 'valolink-woocommerce'),
+                'target'   => 'vlwoo_addons_product_data',
+                'class'    => ['show_if_simple', 'show_if_variable'],
+                'priority' => 65,
+            ];
+        }
+        return $tabs;
+    }
+
+    public function assets(mixed $hook): void
+    {
+        $screen = get_current_screen();
+        if (!$screen || $screen->id !== 'product') {
+            return;
+        }
+        $url = VALOLINK_WOO_URL . 'src/Modules/Addons/assets/';
+        wp_enqueue_script('vlwoo-addons-admin', $url . 'admin.js', ['jquery', 'wc-enhanced-select'], VALOLINK_WOO_VERSION, true);
+        wp_add_inline_style('woocommerce_admin_styles', '
+            #vlwoo_addons_product_data .vlwoo-group { border: 1px solid #dcdcde; margin: 12px; background: #fff; }
+            #vlwoo_addons_product_data .vlwoo-group__head { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; cursor: move; }
+            #vlwoo_addons_product_data .vlwoo-group .form-field .select2-container { width: 50% !important; }
+            #vlwoo_addons_product_data .vlwoo-group textarea { height: 3.5em; }
+        ');
+    }
+
+    public function panel(): void
+    {
+        global $product_object;
+        if (!$product_object instanceof \WC_Product) {
+            return;
+        }
+        $id = $product_object->get_id();
+        $groups = Groups::for_product($id);
+
+        echo '<div id="vlwoo_addons_product_data" class="panel woocommerce_options_panel hidden">';
+        echo '<div class="options_group"><p class="form-field" style="padding-left:12px!important">'
+            . esc_html__('Other products offered on this product\'s page. A chosen add-on goes to the cart as its own line, tied to this product: same quantity, removed with it. The price is the add-on product\'s own price.', 'valolink-woocommerce')
+            . '</p></div>';
+
+        echo '<div class="vlwoo-groups">';
+        foreach ($groups as $index => $group) {
+            $this->group_fields((string) $index, $group);
+        }
+        echo '</div>';
+        echo '<script type="text/html" id="tmpl-vlwoo-group">';
+        $this->group_fields('__i__', ['id' => '', 'label' => '', 'mode' => 'one', 'none_label' => '', 'description' => '', 'products' => []]);
+        echo '</script>';
+        echo '<p class="toolbar" style="padding:0 12px"><button type="button" class="button vlwoo-group-add">' . esc_html__('Add group', 'valolink-woocommerce') . '</button></p>';
+        echo '<input type="hidden" name="vlwoo_addons_posted" value="1">';
+
+        echo '<div class="options_group show_if_variable">';
+        woocommerce_wp_checkbox([
+            'id'          => '_vlwoo_option_buttons',
+            'value'       => Groups::has_buttons($id) ? 'yes' : 'no',
+            'label'       => __('Options as buttons', 'valolink-woocommerce'),
+            'description' => __('Draw the variation dropdowns as buttons.', 'valolink-woocommerce'),
+        ]);
+
+        $pictured = Groups::picture_attributes($id);
+        $boxes = '';
+        foreach ($product_object->get_attributes() as $attribute) {
+            if (!$attribute instanceof \WC_Product_Attribute || !$attribute->get_variation()) {
+                continue;
+            }
+            $slug = sanitize_title($attribute->get_name());
+            $boxes .= '<label style="float:none;width:auto;margin:0 12px 0 0"><input type="checkbox" class="checkbox" name="_vlwoo_option_pictures[]" value="' . esc_attr($slug) . '"' . checked(in_array($slug, $pictured, true), true, false) . '> '
+                . esc_html(wc_attribute_label($attribute->get_name(), $product_object)) . '</label>';
+        }
+        if ($boxes !== '') {
+            echo '<fieldset class="form-field"><legend>' . esc_html__('Buttons with pictures', 'valolink-woocommerce') . '</legend>' . $boxes // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                . '<span class="description" style="display:block;clear:both">' . esc_html__('Each button shows the image of the variation it leads to.', 'valolink-woocommerce') . '</span></fieldset>';
+        }
+        echo '</div></div>';
+    }
+
+    /** @param array{id:string,label:string,mode:string,none_label:string,description:string,products:list<int>} $group */
+    private function group_fields(string $index, array $group): void
+    {
+        $name = 'vlwoo_addon_groups[' . $index . ']';
+        $modes = [
+            'one'    => __('Pick one', 'valolink-woocommerce'),
+            'toggle' => __('On / off each', 'valolink-woocommerce'),
+            'qty'    => __('Quantity each (ordinary cart lines)', 'valolink-woocommerce'),
+        ];
+
+        echo '<div class="vlwoo-group"><div class="vlwoo-group__head"><strong>' . esc_html($group['label'] !== '' ? $group['label'] : __('New group', 'valolink-woocommerce')) . '</strong>'
+            . '<a href="#" class="delete vlwoo-group-remove">' . esc_html__('Remove', 'valolink-woocommerce') . '</a></div>';
+        echo '<input type="hidden" name="' . esc_attr($name) . '[id]" value="' . esc_attr($group['id']) . '">';
+
+        echo '<p class="form-field"><label>' . esc_html__('Label', 'valolink-woocommerce') . '</label>'
+            . '<input type="text" class="short vlwoo-group-label" name="' . esc_attr($name) . '[label]" value="' . esc_attr($group['label']) . '"></p>';
+
+        echo '<p class="form-field"><label>' . esc_html__('Choice', 'valolink-woocommerce') . '</label><select class="select short vlwoo-group-mode" name="' . esc_attr($name) . '[mode]">';
+        foreach ($modes as $value => $label) {
+            echo '<option value="' . esc_attr($value) . '"' . selected($group['mode'], $value, false) . '>' . esc_html($label) . '</option>';
+        }
+        echo '</select></p>';
+
+        echo '<p class="form-field vlwoo-group-none"><label>' . esc_html__('Name of "none"', 'valolink-woocommerce') . '</label>'
+            . '<input type="text" class="short" name="' . esc_attr($name) . '[none_label]" value="' . esc_attr($group['none_label']) . '" placeholder="' . esc_attr__('e.g. Classic, No tap', 'valolink-woocommerce') . '">'
+            . wc_help_tip(__('The first choice, selected by default, that adds nothing to the cart.', 'valolink-woocommerce')) . '</p>';
+
+        echo '<p class="form-field"><label>' . esc_html__('Products', 'valolink-woocommerce') . '</label>'
+            . '<select class="wc-product-search" multiple="multiple" style="width:50%" name="' . esc_attr($name) . '[products][]" data-sortable="true" data-placeholder="' . esc_attr__('Search for a product…', 'valolink-woocommerce') . '" data-action="woocommerce_json_search_products">';
+        foreach ($group['products'] as $product_id) {
+            $item = wc_get_product($product_id);
+            if ($item instanceof \WC_Product) {
+                echo '<option value="' . esc_attr((string) $product_id) . '" selected="selected">' . esc_html(wp_strip_all_tags($item->get_formatted_name())) . '</option>';
+            }
+        }
+        echo '</select></p>';
+
+        echo '<p class="form-field"><label>' . esc_html__('Help text', 'valolink-woocommerce') . '</label>'
+            . '<textarea class="short" name="' . esc_attr($name) . '[description]">' . esc_textarea($group['description']) . '</textarea></p>';
+        echo '</div>';
+    }
+
+    public function save(mixed $product): void
+    {
+        // phpcs:disable WordPress.Security.NonceVerification -- WooCommerce verified its meta box nonce
+        if (!$product instanceof \WC_Product || !isset($_POST['vlwoo_addons_posted'])) {
+            return;
+        }
+
+        $addon_only = isset($_POST['_vlwoo_addon_only']) && $product->is_type('simple');
+        if ($addon_only) {
+            $product->update_meta_data(Groups::ADDON_ONLY, 'yes');
+            $product->set_catalog_visibility('hidden');
+        } else {
+            $product->delete_meta_data(Groups::ADDON_ONLY);
+        }
+
+        Groups::save($product, isset($_POST['vlwoo_addon_groups']) ? wp_unslash($_POST['vlwoo_addon_groups']) : []); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Groups::sanitize
+
+        if (isset($_POST['_vlwoo_option_buttons'])) {
+            $product->update_meta_data(Groups::BUTTONS, 'yes');
+        } else {
+            $product->delete_meta_data(Groups::BUTTONS);
+        }
+
+        $pictures = isset($_POST['_vlwoo_option_pictures']) ? array_values(array_filter(array_map('sanitize_title', (array) wp_unslash($_POST['_vlwoo_option_pictures'])))) : [];
+        if ($pictures === []) {
+            $product->delete_meta_data(Groups::PICTURES);
+        } else {
+            $product->update_meta_data(Groups::PICTURES, $pictures);
+        }
+        // phpcs:enable
+    }
+}
